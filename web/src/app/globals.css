@@ -44,7 +44,11 @@ a {
 .sidebar {
   background: var(--sidebar);
   color: var(--sidebar-ink);
-  padding: 24px 16px;
+  padding: 24px 16px 72px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
 }
 
 .brand {
@@ -323,6 +327,13 @@ textarea {
 @media (max-width: 800px) {
   .shell {
     grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+    overflow: visible;
+    padding-bottom: 24px;
   }
 
   .detail div {
