@@ -4,7 +4,7 @@ This repository holds a Streamlit sample (`pp.py`) and the DeviceData IoT manage
 
 ## DeviceData (Phase 1)
 
-The React app lives in [`web/`](./web/). It tracks customers, installation sites, products, devices, and incidents.
+The React app lives in [`web/`](./web/). It tracks customers, installation sites, products, devices, incidents, and service operations.
 
 ```bash
 cd web
