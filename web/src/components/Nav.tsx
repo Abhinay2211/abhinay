@@ -10,6 +10,13 @@ const links = [
   { href: "/products", label: "Products" },
   { href: "/devices", label: "Devices" },
   { href: "/incidents", label: "Incidents" },
+  { href: "/reminders", label: "Reminders" },
+  { href: "/maintenance", label: "Maintenance" },
+  { href: "/visits", label: "Site visits" },
+  { href: "/complaints", label: "Complaints" },
+  { href: "/tasks", label: "Tasks" },
+  { href: "/warranties", label: "Warranties" },
+  { href: "/amc", label: "AMC" },
 ];
 
 export function Nav() {

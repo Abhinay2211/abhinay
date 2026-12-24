@@ -1,6 +1,6 @@
 # DeviceData schema
 
-Phase 1 tables are in `migrations/`. Later-phase tables are listed here so the schema can grow without renaming Phase 1 columns. They are not created yet.
+Phase 1 and Phase 2 tables are in `migrations/`. Later-phase tables are listed here so the schema can grow without renaming existing columns. They are not created yet.
 
 ## Phase 1 (created)
 
@@ -19,15 +19,29 @@ An incident belongs to a device and a site.
 
 `is_sample` marks seed rows so the UI can label them.
 
-## Phase 2 — service operations (draft)
+## Phase 2 (created)
 
-- **maintenance_jobs** — `id`, `device_id`, `site_id`, `scheduled_for`, `status`, `summary`
-- **site_visits** — `id`, `site_id`, `visited_at`, `purpose`, `outcome`
-- **complaints** — `id`, `customer_id`, `site_id`, `device_id`, `title`, `status`, `opened_at`
-- **tasks** — `id`, `title`, `status`, `due_at`, `related_kind`, `related_id`
-- **warranties** — `id`, `device_id`, `starts_on`, `ends_on`
-- **amc_contracts** — `id`, `customer_id`, `starts_on`, `ends_on`, `status`
-- **amc_contract_devices** — `contract_id`, `device_id`
+**maintenance_jobs** — `id`, `device_id`, `site_id`, `incident_id`, `scheduled_for`, `status`, `summary`, `is_sample`  
+A maintenance job is for a device at a site. `incident_id` is set when the job follows an incident. `status` is `scheduled`, `completed`, or `cancelled`.
+
+**site_visits** — `id`, `site_id`, `device_id`, `visited_at`, `purpose`, `outcome`, `is_sample`  
+A visit is at a site. `device_id` is set when the visit is about one device.
+
+**complaints** — `id`, `customer_id`, `site_id`, `device_id`, `incident_id`, `title`, `description`, `status`, `opened_at`, `is_sample`  
+A complaint belongs to a customer. Site, device, and incident are set when known. `status` is `open`, `in_progress`, or `closed`.
+
+**tasks** — `id`, `title`, `status`, `due_at`, `related_kind`, `related_id`, `is_sample`  
+A task follows one service record. `related_kind` is `maintenance`, `site_visit`, `complaint`, `incident`, `warranty`, or `amc`. `status` is `open` or `done`.
+
+**warranties** — `id`, `device_id`, `starts_on`, `ends_on`, `is_sample`
+
+**amc_contracts** — `id`, `customer_id`, `starts_on`, `ends_on`, `status`, `is_sample`  
+`status` is `active`, `expired`, or `cancelled`.
+
+**amc_contract_devices** — `contract_id`, `device_id`  
+Devices covered by an AMC contract.
+
+Reminders are not stored. The overview lists scheduled maintenance, warranty end dates, and AMC end dates that fall within the next 30 days, plus overdue scheduled maintenance and already-ended warranty or AMC cover.
 
 ## Phase 3 — commercial and inventory (draft)
 

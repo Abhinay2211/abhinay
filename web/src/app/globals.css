@@ -263,8 +263,38 @@ textarea {
   background: #d5ead8;
 }
 
-.status-decommissioned {
+.status-decommissioned,
+.status-cancelled,
+.status-expired,
+.status-done,
+.status-closed {
   background: #e2e2e2;
+}
+
+.status-scheduled,
+.status-in_progress,
+.status-active {
+  background: #d5ead8;
+}
+
+.status-completed {
+  background: #d5ead8;
+}
+
+.reminder-overdue {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.checkbox-list {
+  display: grid;
+  gap: 6px;
+}
+
+.checkbox-list label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .actions {

@@ -4,6 +4,21 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { errorMessage, fromDatetimeLocal, optional, required } from "@/lib/form";
 import {
+  createAmcContract,
+  createComplaint,
+  createMaintenance,
+  createSiteVisit,
+  createTask,
+  createWarranty,
+  isTaskRelatedKind,
+  updateAmcContract,
+  updateComplaint,
+  updateMaintenance,
+  updateSiteVisit,
+  updateTask,
+  updateWarranty,
+} from "@/lib/service";
+import {
   createCustomer,
   createDevice,
   createIncident,
@@ -15,7 +30,16 @@ import {
   updateProduct,
   updateSite,
 } from "@/lib/records";
-import type { DeviceStatus, IncidentSeverity, IncidentStatus } from "@/lib/types";
+import type {
+  AmcStatus,
+  ComplaintStatus,
+  DeviceStatus,
+  IncidentSeverity,
+  IncidentStatus,
+  MaintenanceStatus,
+  TaskRelatedKind,
+  TaskStatus,
+} from "@/lib/types";
 
 function fail(path: string, error: unknown): never {
   redirect(`${path}?error=${encodeURIComponent(errorMessage(error))}`);
@@ -185,6 +209,227 @@ export async function updateIncidentAction(id: string, formData: FormData) {
     if (isRedirect(error)) throw error;
     fail(`/incidents/${id}/edit`, error);
   }
+}
+
+function deviceIds(formData: FormData): string[] {
+  return formData.getAll("device_ids").map((value) => String(value)).filter(Boolean);
+}
+
+export async function createMaintenanceAction(formData: FormData) {
+  try {
+    const id = await createMaintenance({
+      device_id: required(formData, "device_id"),
+      site_id: required(formData, "site_id"),
+      incident_id: optional(formData, "incident_id"),
+      scheduled_for: fromDatetimeLocal(required(formData, "scheduled_for")),
+      status: required(formData, "status") as MaintenanceStatus,
+      summary: required(formData, "summary"),
+    });
+    refreshAll();
+    redirect(`/maintenance/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail("/maintenance/new", error);
+  }
+}
+
+export async function updateMaintenanceAction(id: string, formData: FormData) {
+  try {
+    await updateMaintenance(id, {
+      device_id: required(formData, "device_id"),
+      site_id: required(formData, "site_id"),
+      incident_id: optional(formData, "incident_id"),
+      scheduled_for: fromDatetimeLocal(required(formData, "scheduled_for")),
+      status: required(formData, "status") as MaintenanceStatus,
+      summary: required(formData, "summary"),
+    });
+    refreshAll();
+    redirect(`/maintenance/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail(`/maintenance/${id}/edit`, error);
+  }
+}
+
+export async function createSiteVisitAction(formData: FormData) {
+  try {
+    const id = await createSiteVisit({
+      site_id: required(formData, "site_id"),
+      device_id: optional(formData, "device_id"),
+      visited_at: fromDatetimeLocal(required(formData, "visited_at")),
+      purpose: required(formData, "purpose"),
+      outcome: required(formData, "outcome"),
+    });
+    refreshAll();
+    redirect(`/visits/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail("/visits/new", error);
+  }
+}
+
+export async function updateSiteVisitAction(id: string, formData: FormData) {
+  try {
+    await updateSiteVisit(id, {
+      site_id: required(formData, "site_id"),
+      device_id: optional(formData, "device_id"),
+      visited_at: fromDatetimeLocal(required(formData, "visited_at")),
+      purpose: required(formData, "purpose"),
+      outcome: required(formData, "outcome"),
+    });
+    refreshAll();
+    redirect(`/visits/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail(`/visits/${id}/edit`, error);
+  }
+}
+
+export async function createComplaintAction(formData: FormData) {
+  try {
+    const id = await createComplaint({
+      customer_id: required(formData, "customer_id"),
+      site_id: optional(formData, "site_id"),
+      device_id: optional(formData, "device_id"),
+      incident_id: optional(formData, "incident_id"),
+      title: required(formData, "title"),
+      description: required(formData, "description"),
+      status: required(formData, "status") as ComplaintStatus,
+      opened_at: fromDatetimeLocal(required(formData, "opened_at")),
+    });
+    refreshAll();
+    redirect(`/complaints/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail("/complaints/new", error);
+  }
+}
+
+export async function updateComplaintAction(id: string, formData: FormData) {
+  try {
+    await updateComplaint(id, {
+      customer_id: required(formData, "customer_id"),
+      site_id: optional(formData, "site_id"),
+      device_id: optional(formData, "device_id"),
+      incident_id: optional(formData, "incident_id"),
+      title: required(formData, "title"),
+      description: required(formData, "description"),
+      status: required(formData, "status") as ComplaintStatus,
+      opened_at: fromDatetimeLocal(required(formData, "opened_at")),
+    });
+    refreshAll();
+    redirect(`/complaints/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail(`/complaints/${id}/edit`, error);
+  }
+}
+
+export async function createWarrantyAction(formData: FormData) {
+  try {
+    const id = await createWarranty({
+      device_id: required(formData, "device_id"),
+      starts_on: required(formData, "starts_on"),
+      ends_on: required(formData, "ends_on"),
+    });
+    refreshAll();
+    redirect(`/warranties/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail("/warranties/new", error);
+  }
+}
+
+export async function updateWarrantyAction(id: string, formData: FormData) {
+  try {
+    await updateWarranty(id, {
+      device_id: required(formData, "device_id"),
+      starts_on: required(formData, "starts_on"),
+      ends_on: required(formData, "ends_on"),
+    });
+    refreshAll();
+    redirect(`/warranties/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail(`/warranties/${id}/edit`, error);
+  }
+}
+
+export async function createAmcAction(formData: FormData) {
+  try {
+    const id = await createAmcContract({
+      customer_id: required(formData, "customer_id"),
+      starts_on: required(formData, "starts_on"),
+      ends_on: required(formData, "ends_on"),
+      status: required(formData, "status") as AmcStatus,
+      device_ids: deviceIds(formData),
+    });
+    refreshAll();
+    redirect(`/amc/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail("/amc/new", error);
+  }
+}
+
+export async function updateAmcAction(id: string, formData: FormData) {
+  try {
+    await updateAmcContract(id, {
+      customer_id: required(formData, "customer_id"),
+      starts_on: required(formData, "starts_on"),
+      ends_on: required(formData, "ends_on"),
+      status: required(formData, "status") as AmcStatus,
+      device_ids: deviceIds(formData),
+    });
+    refreshAll();
+    redirect(`/amc/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail(`/amc/${id}/edit`, error);
+  }
+}
+
+export async function createTaskAction(formData: FormData) {
+  try {
+    const related = required(formData, "related");
+    const [kind, relatedId] = related.split(":");
+    const id = await createTask({
+      title: required(formData, "title"),
+      status: required(formData, "status") as TaskStatus,
+      due_at: fromDatetimeLocal(required(formData, "due_at")),
+      related_kind: relatedKindFrom(kind),
+      related_id: relatedId,
+    });
+    refreshAll();
+    redirect(`/tasks/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail("/tasks/new", error);
+  }
+}
+
+export async function updateTaskAction(id: string, formData: FormData) {
+  try {
+    const related = required(formData, "related");
+    const [kind, relatedId] = related.split(":");
+    await updateTask(id, {
+      title: required(formData, "title"),
+      status: required(formData, "status") as TaskStatus,
+      due_at: fromDatetimeLocal(required(formData, "due_at")),
+      related_kind: relatedKindFrom(kind),
+      related_id: relatedId,
+    });
+    refreshAll();
+    redirect(`/tasks/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail(`/tasks/${id}/edit`, error);
+  }
+}
+
+function relatedKindFrom(value: string | undefined): TaskRelatedKind {
+  if (!value || !isTaskRelatedKind(value)) throw new Error("Related record is required.");
+  return value;
 }
 
 function isRedirect(error: unknown): boolean {

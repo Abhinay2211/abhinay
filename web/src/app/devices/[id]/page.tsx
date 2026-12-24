@@ -2,14 +2,28 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SampleBadge } from "@/components/SampleBadge";
 import { StatusBadge } from "@/components/StatusBadge";
-import { formatWhen } from "@/lib/form";
+import { formatDate, formatWhen } from "@/lib/form";
 import { getDevice, listIncidentsForDevice } from "@/lib/records";
+import {
+  listAmcForDevice,
+  listComplaintsForDevice,
+  listMaintenanceForDevice,
+  listSiteVisitsForDevice,
+  listWarrantiesForDevice,
+} from "@/lib/service";
 
 export default async function DeviceDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const device = await getDevice(id);
   if (!device) notFound();
-  const incidents = await listIncidentsForDevice(id);
+  const [incidents, maintenance, visits, complaints, warranties, amc] = await Promise.all([
+    listIncidentsForDevice(id),
+    listMaintenanceForDevice(id),
+    listSiteVisitsForDevice(id),
+    listComplaintsForDevice(id),
+    listWarrantiesForDevice(id),
+    listAmcForDevice(id),
+  ]);
 
   return (
     <>
@@ -74,6 +88,136 @@ export default async function DeviceDetailPage({ params }: { params: Promise<{ i
                   <StatusBadge value={incident.status} />
                 </td>
                 <td>{formatWhen(incident.reported_at)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <h2>Maintenance</h2>
+      {maintenance.length === 0 ? (
+        <p className="muted">No maintenance for this device.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th>Summary</th>
+              <th>Status</th>
+              <th>Scheduled</th>
+            </tr>
+          </thead>
+          <tbody>
+            {maintenance.map((job) => (
+              <tr key={job.id}>
+                <td>
+                  <Link href={`/maintenance/${job.id}`}>{job.summary}</Link>
+                  <SampleBadge show={job.is_sample} />
+                </td>
+                <td>
+                  <StatusBadge value={job.status} />
+                </td>
+                <td>{formatWhen(job.scheduled_for)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <h2>Site visits</h2>
+      {visits.length === 0 ? (
+        <p className="muted">No site visits for this device.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th>Purpose</th>
+              <th>Visited</th>
+            </tr>
+          </thead>
+          <tbody>
+            {visits.map((visit) => (
+              <tr key={visit.id}>
+                <td>
+                  <Link href={`/visits/${visit.id}`}>{visit.purpose}</Link>
+                  <SampleBadge show={visit.is_sample} />
+                </td>
+                <td>{formatWhen(visit.visited_at)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <h2>Complaints</h2>
+      {complaints.length === 0 ? (
+        <p className="muted">No complaints for this device.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {complaints.map((complaint) => (
+              <tr key={complaint.id}>
+                <td>
+                  <Link href={`/complaints/${complaint.id}`}>{complaint.title}</Link>
+                  <SampleBadge show={complaint.is_sample} />
+                </td>
+                <td>
+                  <StatusBadge value={complaint.status} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <h2>Warranty</h2>
+      {warranties.length === 0 ? (
+        <p className="muted">No warranty for this device.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th>Starts</th>
+              <th>Ends</th>
+            </tr>
+          </thead>
+          <tbody>
+            {warranties.map((warranty) => (
+              <tr key={warranty.id}>
+                <td>
+                  <Link href={`/warranties/${warranty.id}`}>{formatDate(warranty.starts_on)}</Link>
+                  <SampleBadge show={warranty.is_sample} />
+                </td>
+                <td>{formatDate(warranty.ends_on)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <h2>AMC</h2>
+      {amc.length === 0 ? (
+        <p className="muted">No AMC covering this device.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Status</th>
+              <th>Ends</th>
+            </tr>
+          </thead>
+          <tbody>
+            {amc.map((contract) => (
+              <tr key={contract.id}>
+                <td>
+                  <Link href={`/amc/${contract.id}`}>{contract.customer_name}</Link>
+                  <SampleBadge show={contract.is_sample} />
+                </td>
+                <td>
+                  <StatusBadge value={contract.status} />
+                </td>
+                <td>{formatDate(contract.ends_on)}</td>
               </tr>
             ))}
           </tbody>
