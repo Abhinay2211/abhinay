@@ -6,6 +6,12 @@ import { formatDate, formatMoney, formatWhen } from "@/lib/form";
 import { getDevice, listIncidentsForDevice } from "@/lib/records";
 import { listComponentsForDevice, listCostsForRelated } from "@/lib/commercial";
 import {
+  getCurrentFirmware,
+  getLatestConfiguration,
+  listAlertsForDevice,
+  listReadingsForDevice,
+} from "@/lib/technical";
+import {
   listAmcForDevice,
   listComplaintsForDevice,
   listMaintenanceForDevice,
@@ -17,16 +23,21 @@ export default async function DeviceDetailPage({ params }: { params: Promise<{ i
   const { id } = await params;
   const device = await getDevice(id);
   if (!device) notFound();
-  const [incidents, maintenance, visits, complaints, warranties, amc, components, costs] = await Promise.all([
-    listIncidentsForDevice(id),
-    listMaintenanceForDevice(id),
-    listSiteVisitsForDevice(id),
-    listComplaintsForDevice(id),
-    listWarrantiesForDevice(id),
-    listAmcForDevice(id),
-    listComponentsForDevice(id),
-    listCostsForRelated("device", id),
-  ]);
+  const [incidents, maintenance, visits, complaints, warranties, amc, components, costs, firmware, configuration, readings, alerts] =
+    await Promise.all([
+      listIncidentsForDevice(id),
+      listMaintenanceForDevice(id),
+      listSiteVisitsForDevice(id),
+      listComplaintsForDevice(id),
+      listWarrantiesForDevice(id),
+      listAmcForDevice(id),
+      listComponentsForDevice(id),
+      listCostsForRelated("device", id),
+      getCurrentFirmware(id),
+      getLatestConfiguration(id),
+      listReadingsForDevice(id),
+      listAlertsForDevice(id),
+    ]);
 
   return (
     <>
@@ -67,7 +78,30 @@ export default async function DeviceDetailPage({ params }: { params: Promise<{ i
           <span className="muted">Site</span>
           {device.site_id ? <Link href={`/sites/${device.site_id}`}>{device.site_name}</Link> : <span>—</span>}
         </div>
+        <div>
+          <span className="muted">Firmware</span>
+          {firmware ? (
+            <Link href={`/deployments/${firmware.id}`}>
+              {firmware.version}
+              <SampleBadge show={firmware.is_sample} />
+            </Link>
+          ) : (
+            <span>—</span>
+          )}
+        </div>
+        <div>
+          <span className="muted">Configuration</span>
+          {configuration ? (
+            <Link href={`/configurations/${configuration.id}`}>
+              {formatWhen(configuration.recorded_at)}
+              <SampleBadge show={configuration.is_sample} />
+            </Link>
+          ) : (
+            <span>—</span>
+          )}
+        </div>
       </div>
+      {configuration ? <pre className="config-preview">{configuration.config_json}</pre> : null}
       <h2>Incidents</h2>
       {incidents.length === 0 ? (
         <p className="muted">No incidents for this device.</p>
@@ -271,6 +305,60 @@ export default async function DeviceDetailPage({ params }: { params: Promise<{ i
                   <SampleBadge show={cost.is_sample} />
                 </td>
                 <td>{formatDate(cost.incurred_on)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <h2>Readings</h2>
+      {readings.length === 0 ? (
+        <p className="muted">No readings for this device.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Value</th>
+              <th>Recorded</th>
+            </tr>
+          </thead>
+          <tbody>
+            {readings.map((reading) => (
+              <tr key={reading.id}>
+                <td>
+                  <Link href={`/readings/${reading.id}`}>{reading.metric}</Link>
+                  <SampleBadge show={reading.is_sample} />
+                </td>
+                <td>{reading.value}</td>
+                <td>{formatWhen(reading.recorded_at)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <h2>Alerts</h2>
+      {alerts.length === 0 ? (
+        <p className="muted">No monitoring alerts for this device.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th>Message</th>
+              <th>Status</th>
+              <th>Raised</th>
+            </tr>
+          </thead>
+          <tbody>
+            {alerts.map((alert) => (
+              <tr key={alert.id}>
+                <td>
+                  <Link href={`/alerts/${alert.id}`}>{alert.message}</Link>
+                  <SampleBadge show={alert.is_sample} />
+                </td>
+                <td>
+                  <StatusBadge value={alert.status} />
+                </td>
+                <td>{formatWhen(alert.raised_at)}</td>
               </tr>
             ))}
           </tbody>

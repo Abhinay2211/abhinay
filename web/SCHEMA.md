@@ -1,6 +1,6 @@
 # DeviceData schema
 
-Phase 1, Phase 2, and Phase 3 tables are in `migrations/`. Later-phase tables are listed here so the schema can grow without renaming existing columns. They are not created yet.
+Phase 1, Phase 2, Phase 3, and Phase 4 tables are in `migrations/`.
 
 ## Phase 1 (created)
 
@@ -66,12 +66,21 @@ Records which spare parts are used on which device.
 **cost_entries** — `id`, `related_kind`, `related_id`, `amount`, `incurred_on`, `is_sample`  
 `related_kind` is `quotation`, `purchase`, `maintenance`, or `device`.
 
-## Phase 4 — technical controls (draft)
+## Phase 4 (created)
 
-- **firmware_releases** — `id`, `product_id`, `version`, `released_on`
-- **firmware_deployments** — `id`, `device_id`, `firmware_release_id`, `deployed_at`, `status`
-- **configuration_history** — `id`, `device_id`, `recorded_at`, `config_json`
-- **device_readings** — `id`, `device_id`, `recorded_at`, `metric`, `value`
-- **monitoring_alerts** — `id`, `device_id`, `raised_at`, `status`, `message`
+**firmware_releases** — `id`, `product_id`, `version`, `released_on`, `is_sample`  
+A firmware release belongs to one product.
 
-Device API integration is an application concern on top of `devices` and these Phase 4 tables, not a separate Phase 1 table.
+**firmware_deployments** — `id`, `device_id`, `firmware_release_id`, `deployed_at`, `status`, `is_sample`  
+A deployment puts a firmware release on a device of the same product. `status` is `pending`, `deployed`, or `failed`.
+
+**configuration_history** — `id`, `device_id`, `recorded_at`, `config_json`, `is_sample`  
+Each row is one recorded configuration for a device. The device page shows the latest row.
+
+**device_readings** — `id`, `device_id`, `recorded_at`, `metric`, `value`, `is_sample`  
+Staff can record a reading. A device can also report one through `POST /api/device/readings`.
+
+**monitoring_alerts** — `id`, `device_id`, `raised_at`, `status`, `message`, `is_sample`  
+`status` is `open`, `acknowledged`, or `closed`.
+
+Device API integration uses `devices` and `device_readings`. The route checks `DEVICE_API_SECRET` from the environment. The secret is not stored in the database.

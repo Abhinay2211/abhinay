@@ -44,11 +44,18 @@ a {
 .sidebar {
   background: var(--sidebar);
   color: var(--sidebar-ink);
-  padding: 24px 16px 72px;
+  padding: 24px 16px 0;
   position: sticky;
   top: 0;
   height: 100vh;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sidebar::after {
+  content: "";
+  flex: 0 0 96px;
 }
 
 .brand {
@@ -67,6 +74,10 @@ a {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 8px;
 }
 
 .nav-link {
@@ -291,8 +302,18 @@ textarea {
   background: #f8d4d4;
 }
 
-.status-completed {
+.status-completed,
+.status-deployed,
+.status-acknowledged {
   background: #d5ead8;
+}
+
+.status-pending {
+  background: #f3e2b8;
+}
+
+.status-failed {
+  background: #f8d4d4;
 }
 
 .reminder-overdue {
@@ -324,6 +345,17 @@ textarea {
   margin: 16px 0;
 }
 
+.config-preview,
+pre {
+  white-space: pre-wrap;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 12px 0 0;
+  max-width: 720px;
+}
+
 @media (max-width: 800px) {
   .shell {
     grid-template-columns: 1fr;
@@ -334,6 +366,14 @@ textarea {
     height: auto;
     overflow: visible;
     padding-bottom: 24px;
+  }
+
+  .sidebar::after {
+    display: none;
+  }
+
+  .nav {
+    overflow: visible;
   }
 
   .detail div {

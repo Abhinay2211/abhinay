@@ -263,3 +263,72 @@ export type CostEntry = {
   incurred_on: string | Date;
   is_sample: boolean;
 };
+
+export type FirmwareDeploymentStatus = "pending" | "deployed" | "failed";
+export type MonitoringAlertStatus = "open" | "acknowledged" | "closed";
+
+export type FirmwareRelease = {
+  id: string;
+  product_id: string;
+  version: string;
+  released_on: string | Date;
+  is_sample: boolean;
+};
+
+export type FirmwareReleaseRow = FirmwareRelease & {
+  product_name: string;
+  model_code: string;
+};
+
+export type FirmwareDeployment = {
+  id: string;
+  device_id: string;
+  firmware_release_id: string;
+  deployed_at: string | Date;
+  status: FirmwareDeploymentStatus;
+  is_sample: boolean;
+};
+
+export type FirmwareDeploymentRow = FirmwareDeployment & {
+  serial_number: string;
+  version: string;
+  product_name: string;
+};
+
+export type ConfigurationHistory = {
+  id: string;
+  device_id: string;
+  recorded_at: string | Date;
+  config_json: string;
+  is_sample: boolean;
+};
+
+export type ConfigurationHistoryRow = ConfigurationHistory & {
+  serial_number: string;
+};
+
+export type DeviceReading = {
+  id: string;
+  device_id: string;
+  recorded_at: string | Date;
+  metric: string;
+  value: string;
+  is_sample: boolean;
+};
+
+export type DeviceReadingRow = DeviceReading & {
+  serial_number: string;
+};
+
+export type MonitoringAlert = {
+  id: string;
+  device_id: string;
+  raised_at: string | Date;
+  status: MonitoringAlertStatus;
+  message: string;
+  is_sample: boolean;
+};
+
+export type MonitoringAlertRow = MonitoringAlert & {
+  serial_number: string;
+};
