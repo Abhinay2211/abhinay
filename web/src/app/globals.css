@@ -291,8 +291,18 @@ textarea {
   background: #f8d4d4;
 }
 
-.status-completed {
+.status-completed,
+.status-deployed,
+.status-acknowledged {
   background: #d5ead8;
+}
+
+.status-pending {
+  background: #f3e2b8;
+}
+
+.status-failed {
+  background: #f8d4d4;
 }
 
 .reminder-overdue {
@@ -322,6 +332,17 @@ textarea {
   display: flex;
   gap: 8px;
   margin: 16px 0;
+}
+
+.config-preview,
+pre {
+  white-space: pre-wrap;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 12px 0 0;
+  max-width: 720px;
 }
 
 @media (max-width: 800px) {
