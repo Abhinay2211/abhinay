@@ -3,12 +3,17 @@ import { notFound } from "next/navigation";
 import { SampleBadge } from "@/components/SampleBadge";
 import { StatusBadge } from "@/components/StatusBadge";
 import { getProduct, listDevicesForProduct } from "@/lib/records";
+import { listPriceListItems } from "@/lib/commercial";
+import { formatDate, formatMoney } from "@/lib/form";
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const product = await getProduct(id);
   if (!product) notFound();
-  const devices = await listDevicesForProduct(id);
+  const [devices, prices] = await Promise.all([
+    listDevicesForProduct(id),
+    listPriceListItems().then((rows) => rows.filter((row) => row.product_id === id)),
+  ]);
 
   return (
     <>
@@ -53,6 +58,30 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 <td>
                   <StatusBadge value={device.status} />
                 </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <h2>Price list</h2>
+      {prices.length === 0 ? (
+        <p className="muted">No prices for this product.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th>Unit price</th>
+              <th>Effective from</th>
+            </tr>
+          </thead>
+          <tbody>
+            {prices.map((item) => (
+              <tr key={item.id}>
+                <td>
+                  <Link href={`/price-list/${item.id}`}>{formatMoney(item.unit_price, item.currency)}</Link>
+                  <SampleBadge show={item.is_sample} />
+                </td>
+                <td>{formatDate(item.effective_from)}</td>
               </tr>
             ))}
           </tbody>

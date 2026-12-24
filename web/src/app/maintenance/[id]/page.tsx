@@ -3,14 +3,15 @@ import { notFound } from "next/navigation";
 import { RelatedTasks } from "@/components/RelatedTasks";
 import { SampleBadge } from "@/components/SampleBadge";
 import { StatusBadge } from "@/components/StatusBadge";
-import { formatWhen } from "@/lib/form";
+import { formatDate, formatMoney, formatWhen } from "@/lib/form";
+import { listCostsForRelated } from "@/lib/commercial";
 import { getMaintenance, listTasksForRelated } from "@/lib/service";
 
 export default async function MaintenanceDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const job = await getMaintenance(id);
   if (!job) notFound();
-  const tasks = await listTasksForRelated("maintenance", id);
+  const [tasks, costs] = await Promise.all([listTasksForRelated("maintenance", id), listCostsForRelated("maintenance", id)]);
   return (
     <>
       <div className="page-header">
@@ -54,6 +55,30 @@ export default async function MaintenanceDetailPage({ params }: { params: Promis
         </div>
       </div>
       <RelatedTasks tasks={tasks} />
+      <h2>Costs</h2>
+      {costs.length === 0 ? (
+        <p className="muted">No costs recorded for this maintenance job.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th>Amount</th>
+              <th>Incurred</th>
+            </tr>
+          </thead>
+          <tbody>
+            {costs.map((cost) => (
+              <tr key={cost.id}>
+                <td>
+                  <Link href={`/costs/${cost.id}`}>{formatMoney(cost.amount)}</Link>
+                  <SampleBadge show={cost.is_sample} />
+                </td>
+                <td>{formatDate(cost.incurred_on)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </>
   );
 }

@@ -44,7 +44,11 @@ a {
 .sidebar {
   background: var(--sidebar);
   color: var(--sidebar-ink);
-  padding: 24px 16px;
+  padding: 24px 16px 72px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
 }
 
 .brand {
@@ -273,8 +277,18 @@ textarea {
 
 .status-scheduled,
 .status-in_progress,
-.status-active {
+.status-active,
+.status-accepted {
   background: #d5ead8;
+}
+
+.status-draft,
+.status-sent {
+  background: #f3e2b8;
+}
+
+.status-declined {
+  background: #f8d4d4;
 }
 
 .status-completed {
@@ -289,6 +303,13 @@ textarea {
 .checkbox-list {
   display: grid;
   gap: 6px;
+}
+
+.line-slot {
+  display: grid;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
 }
 
 .checkbox-list label {
@@ -306,6 +327,13 @@ textarea {
 @media (max-width: 800px) {
   .shell {
     grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+    overflow: visible;
+    padding-bottom: 24px;
   }
 
   .detail div {

@@ -84,3 +84,18 @@ export function fromDatetimeLocal(value: string): string {
   // Staff enter times in India Standard Time.
   return `${value}:00+05:30`;
 }
+
+export function formatMoney(amount: string | number, currency = "INR"): string {
+  const value = typeof amount === "number" ? amount : Number(amount);
+  if (Number.isNaN(value)) return String(amount);
+  return new Intl.NumberFormat("en-IN", { style: "currency", currency }).format(value);
+}
+
+export function requiredNumber(formData: FormData, key: string): number {
+  const raw = required(formData, key);
+  const value = Number(raw);
+  if (!Number.isFinite(value)) {
+    throw new Error(`${key.replaceAll("_", " ")} must be a number.`);
+  }
+  return value;
+}

@@ -164,3 +164,102 @@ export type Reminder = {
   is_sample: boolean;
   overdue: boolean;
 };
+
+export type QuotationStatus = "draft" | "sent" | "accepted" | "declined";
+export type CostRelatedKind = "quotation" | "purchase" | "maintenance" | "device";
+
+export type SparePart = {
+  id: string;
+  name: string;
+  part_code: string;
+  is_sample: boolean;
+};
+
+export type PriceListItem = {
+  id: string;
+  product_id: string;
+  unit_price: string | number;
+  currency: string;
+  effective_from: string | Date;
+  is_sample: boolean;
+};
+
+export type PriceListRow = PriceListItem & {
+  product_name: string;
+  model_code: string;
+};
+
+export type Quotation = {
+  id: string;
+  customer_id: string;
+  status: QuotationStatus;
+  quoted_on: string | Date;
+  is_sample: boolean;
+};
+
+export type QuotationListRow = Quotation & {
+  customer_name: string;
+  line_count: string | number;
+  total: string | number;
+};
+
+export type QuotationLine = {
+  id: string;
+  quotation_id: string;
+  product_id: string;
+  quantity: number;
+  unit_price: string | number;
+  product_name: string;
+  model_code: string;
+};
+
+export type PurchaseReference = {
+  id: string;
+  supplier_name: string;
+  reference_code: string;
+  purchased_on: string | Date;
+  spare_part_id: string | null;
+  is_sample: boolean;
+};
+
+export type PurchaseListRow = PurchaseReference & {
+  part_name: string | null;
+  part_code: string | null;
+};
+
+export type InventoryItem = {
+  id: string;
+  product_id: string | null;
+  spare_part_id: string | null;
+  quantity_on_hand: number;
+  is_sample: boolean;
+};
+
+export type InventoryListRow = InventoryItem & {
+  item_name: string;
+  item_code: string;
+  item_kind: "product" | "spare_part";
+};
+
+export type DeviceComponent = {
+  id: string;
+  device_id: string;
+  spare_part_id: string;
+  quantity: number;
+  is_sample: boolean;
+};
+
+export type DeviceComponentRow = DeviceComponent & {
+  serial_number: string;
+  part_name: string;
+  part_code: string;
+};
+
+export type CostEntry = {
+  id: string;
+  related_kind: CostRelatedKind;
+  related_id: string;
+  amount: string | number;
+  incurred_on: string | Date;
+  is_sample: boolean;
+};

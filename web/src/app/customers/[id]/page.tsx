@@ -3,12 +3,18 @@ import { notFound } from "next/navigation";
 import { SampleBadge } from "@/components/SampleBadge";
 import { StatusBadge } from "@/components/StatusBadge";
 import { getCustomer, listDevicesForCustomer, listSitesForCustomer } from "@/lib/records";
+import { listQuotationsForCustomer } from "@/lib/commercial";
+import { formatDate, formatMoney } from "@/lib/form";
 
 export default async function CustomerDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const customer = await getCustomer(id);
   if (!customer) notFound();
-  const [sites, devices] = await Promise.all([listSitesForCustomer(id), listDevicesForCustomer(id)]);
+  const [sites, devices, quotations] = await Promise.all([
+    listSitesForCustomer(id),
+    listDevicesForCustomer(id),
+    listQuotationsForCustomer(id),
+  ]);
 
   return (
     <>
@@ -91,6 +97,34 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
                 <td>
                   <StatusBadge value={device.status} />
                 </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <h2>Quotations</h2>
+      {quotations.length === 0 ? (
+        <p className="muted">No quotations for this customer.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th>Quoted</th>
+              <th>Status</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {quotations.map((quotation) => (
+              <tr key={quotation.id}>
+                <td>
+                  <Link href={`/quotations/${quotation.id}`}>{formatDate(quotation.quoted_on)}</Link>
+                  <SampleBadge show={quotation.is_sample} />
+                </td>
+                <td>
+                  <StatusBadge value={quotation.status} />
+                </td>
+                <td>{formatMoney(quotation.total)}</td>
               </tr>
             ))}
           </tbody>
