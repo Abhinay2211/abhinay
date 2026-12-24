@@ -2,7 +2,25 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { errorMessage, fromDatetimeLocal, optional, required } from "@/lib/form";
+import { errorMessage, fromDatetimeLocal, optional, required, requiredNumber } from "@/lib/form";
+import {
+  createCostEntry,
+  createDeviceComponent,
+  createInventoryItem,
+  createPriceListItem,
+  createPurchase,
+  createQuotation,
+  createSparePart,
+  isCostRelatedKind,
+  updateCostEntry,
+  updateDeviceComponent,
+  updateInventoryItem,
+  updatePriceListItem,
+  updatePurchase,
+  updateQuotation,
+  updateSparePart,
+  type QuotationLineInput,
+} from "@/lib/commercial";
 import {
   createAmcContract,
   createComplaint,
@@ -37,6 +55,7 @@ import type {
   IncidentSeverity,
   IncidentStatus,
   MaintenanceStatus,
+  QuotationStatus,
   TaskRelatedKind,
   TaskStatus,
 } from "@/lib/types";
@@ -430,6 +449,252 @@ export async function updateTaskAction(id: string, formData: FormData) {
 function relatedKindFrom(value: string | undefined): TaskRelatedKind {
   if (!value || !isTaskRelatedKind(value)) throw new Error("Related record is required.");
   return value;
+}
+
+function quotationLinesFrom(formData: FormData): QuotationLineInput[] {
+  const lines: QuotationLineInput[] = [];
+  for (let index = 1; index <= 3; index += 1) {
+    const productId = optional(formData, `line_product_${index}`);
+    const quantity = optional(formData, `line_quantity_${index}`);
+    const unitPrice = optional(formData, `line_unit_price_${index}`);
+    if (productId === "" && quantity === "" && unitPrice === "") continue;
+    if (productId === "" || quantity === "" || unitPrice === "") {
+      throw new Error("Each quotation line needs a product, quantity, and unit price.");
+    }
+    lines.push({
+      product_id: productId,
+      quantity: Number(quantity),
+      unit_price: Number(unitPrice),
+    });
+  }
+  return lines;
+}
+
+function relatedFrom(formData: FormData): { kind: import("@/lib/types").CostRelatedKind; id: string } {
+  const value = required(formData, "related");
+  const [kind, id] = value.split(":");
+  if (!kind || !id || !isCostRelatedKind(kind)) throw new Error("Related record is required.");
+  return { kind, id };
+}
+
+export async function createSparePartAction(formData: FormData) {
+  try {
+    const id = await createSparePart({
+      name: required(formData, "name"),
+      part_code: required(formData, "part_code"),
+    });
+    refreshAll();
+    redirect(`/spare-parts/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail("/spare-parts/new", error);
+  }
+}
+
+export async function updateSparePartAction(id: string, formData: FormData) {
+  try {
+    await updateSparePart(id, {
+      name: required(formData, "name"),
+      part_code: required(formData, "part_code"),
+    });
+    refreshAll();
+    redirect(`/spare-parts/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail(`/spare-parts/${id}/edit`, error);
+  }
+}
+
+export async function createPriceListAction(formData: FormData) {
+  try {
+    const id = await createPriceListItem({
+      product_id: required(formData, "product_id"),
+      unit_price: requiredNumber(formData, "unit_price"),
+      currency: required(formData, "currency"),
+      effective_from: required(formData, "effective_from"),
+    });
+    refreshAll();
+    redirect(`/price-list/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail("/price-list/new", error);
+  }
+}
+
+export async function updatePriceListAction(id: string, formData: FormData) {
+  try {
+    await updatePriceListItem(id, {
+      product_id: required(formData, "product_id"),
+      unit_price: requiredNumber(formData, "unit_price"),
+      currency: required(formData, "currency"),
+      effective_from: required(formData, "effective_from"),
+    });
+    refreshAll();
+    redirect(`/price-list/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail(`/price-list/${id}/edit`, error);
+  }
+}
+
+export async function createQuotationAction(formData: FormData) {
+  try {
+    const id = await createQuotation({
+      customer_id: required(formData, "customer_id"),
+      status: required(formData, "status") as QuotationStatus,
+      quoted_on: required(formData, "quoted_on"),
+      lines: quotationLinesFrom(formData),
+    });
+    refreshAll();
+    redirect(`/quotations/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail("/quotations/new", error);
+  }
+}
+
+export async function updateQuotationAction(id: string, formData: FormData) {
+  try {
+    await updateQuotation(id, {
+      customer_id: required(formData, "customer_id"),
+      status: required(formData, "status") as QuotationStatus,
+      quoted_on: required(formData, "quoted_on"),
+      lines: quotationLinesFrom(formData),
+    });
+    refreshAll();
+    redirect(`/quotations/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail(`/quotations/${id}/edit`, error);
+  }
+}
+
+export async function createPurchaseAction(formData: FormData) {
+  try {
+    const id = await createPurchase({
+      supplier_name: required(formData, "supplier_name"),
+      reference_code: required(formData, "reference_code"),
+      purchased_on: required(formData, "purchased_on"),
+      spare_part_id: optional(formData, "spare_part_id"),
+    });
+    refreshAll();
+    redirect(`/purchases/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail("/purchases/new", error);
+  }
+}
+
+export async function updatePurchaseAction(id: string, formData: FormData) {
+  try {
+    await updatePurchase(id, {
+      supplier_name: required(formData, "supplier_name"),
+      reference_code: required(formData, "reference_code"),
+      purchased_on: required(formData, "purchased_on"),
+      spare_part_id: optional(formData, "spare_part_id"),
+    });
+    refreshAll();
+    redirect(`/purchases/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail(`/purchases/${id}/edit`, error);
+  }
+}
+
+export async function createInventoryAction(formData: FormData) {
+  try {
+    const id = await createInventoryItem({
+      item_kind: required(formData, "item_kind"),
+      product_id: optional(formData, "product_id"),
+      spare_part_id: optional(formData, "spare_part_id"),
+      quantity_on_hand: requiredNumber(formData, "quantity_on_hand"),
+    });
+    refreshAll();
+    redirect(`/inventory/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail("/inventory/new", error);
+  }
+}
+
+export async function updateInventoryAction(id: string, formData: FormData) {
+  try {
+    await updateInventoryItem(id, {
+      item_kind: required(formData, "item_kind"),
+      product_id: optional(formData, "product_id"),
+      spare_part_id: optional(formData, "spare_part_id"),
+      quantity_on_hand: requiredNumber(formData, "quantity_on_hand"),
+    });
+    refreshAll();
+    redirect(`/inventory/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail(`/inventory/${id}/edit`, error);
+  }
+}
+
+export async function createComponentAction(formData: FormData) {
+  try {
+    const id = await createDeviceComponent({
+      device_id: required(formData, "device_id"),
+      spare_part_id: required(formData, "spare_part_id"),
+      quantity: requiredNumber(formData, "quantity"),
+    });
+    refreshAll();
+    redirect(`/components/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail("/components/new", error);
+  }
+}
+
+export async function updateComponentAction(id: string, formData: FormData) {
+  try {
+    await updateDeviceComponent(id, {
+      device_id: required(formData, "device_id"),
+      spare_part_id: required(formData, "spare_part_id"),
+      quantity: requiredNumber(formData, "quantity"),
+    });
+    refreshAll();
+    redirect(`/components/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail(`/components/${id}/edit`, error);
+  }
+}
+
+export async function createCostAction(formData: FormData) {
+  try {
+    const related = relatedFrom(formData);
+    const id = await createCostEntry({
+      related_kind: related.kind,
+      related_id: related.id,
+      amount: requiredNumber(formData, "amount"),
+      incurred_on: required(formData, "incurred_on"),
+    });
+    refreshAll();
+    redirect(`/costs/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail("/costs/new", error);
+  }
+}
+
+export async function updateCostAction(id: string, formData: FormData) {
+  try {
+    const related = relatedFrom(formData);
+    await updateCostEntry(id, {
+      related_kind: related.kind,
+      related_id: related.id,
+      amount: requiredNumber(formData, "amount"),
+      incurred_on: required(formData, "incurred_on"),
+    });
+    refreshAll();
+    redirect(`/costs/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail(`/costs/${id}/edit`, error);
+  }
 }
 
 function isRedirect(error: unknown): boolean {

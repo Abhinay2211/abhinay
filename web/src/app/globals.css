@@ -273,8 +273,18 @@ textarea {
 
 .status-scheduled,
 .status-in_progress,
-.status-active {
+.status-active,
+.status-accepted {
   background: #d5ead8;
+}
+
+.status-draft,
+.status-sent {
+  background: #f3e2b8;
+}
+
+.status-declined {
+  background: #f8d4d4;
 }
 
 .status-completed {
@@ -289,6 +299,13 @@ textarea {
 .checkbox-list {
   display: grid;
   gap: 6px;
+}
+
+.line-slot {
+  display: grid;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
 }
 
 .checkbox-list label {

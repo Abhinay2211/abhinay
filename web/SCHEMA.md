@@ -1,6 +1,6 @@
 # DeviceData schema
 
-Phase 1 and Phase 2 tables are in `migrations/`. Later-phase tables are listed here so the schema can grow without renaming existing columns. They are not created yet.
+Phase 1, Phase 2, and Phase 3 tables are in `migrations/`. Later-phase tables are listed here so the schema can grow without renaming existing columns. They are not created yet.
 
 ## Phase 1 (created)
 
@@ -43,16 +43,28 @@ Devices covered by an AMC contract.
 
 Reminders are not stored. The overview lists scheduled maintenance, warranty end dates, and AMC end dates that fall within the next 30 days, plus overdue scheduled maintenance and already-ended warranty or AMC cover.
 
-## Phase 3 — commercial and inventory (draft)
+## Phase 3 (created)
 
-- **price_list_items** — `id`, `product_id`, `unit_price`, `currency`, `effective_from`
-- **quotations** — `id`, `customer_id`, `status`, `quoted_on`
-- **quotation_lines** — `id`, `quotation_id`, `product_id`, `quantity`, `unit_price`
-- **purchase_references** — `id`, `supplier_name`, `reference_code`, `purchased_on`
-- **spare_parts** — `id`, `name`, `part_code`
-- **inventory_items** — `id`, `product_id`, `spare_part_id`, `quantity_on_hand`
-- **device_components** — `id`, `device_id`, `spare_part_id`, `quantity`
-- **cost_entries** — `id`, `related_kind`, `related_id`, `amount`, `incurred_on`
+**spare_parts** — `id`, `name`, `part_code`, `is_sample`
+
+**price_list_items** — `id`, `product_id`, `unit_price`, `currency`, `effective_from`, `is_sample`
+
+**quotations** — `id`, `customer_id`, `status`, `quoted_on`, `is_sample`  
+`status` is `draft`, `sent`, `accepted`, or `declined`.
+
+**quotation_lines** — `id`, `quotation_id`, `product_id`, `quantity`, `unit_price`
+
+**purchase_references** — `id`, `supplier_name`, `reference_code`, `purchased_on`, `spare_part_id`, `is_sample`  
+`spare_part_id` is set when the purchase is for a spare part.
+
+**inventory_items** — `id`, `product_id`, `spare_part_id`, `quantity_on_hand`, `is_sample`  
+Each row tracks either a product or a spare part.
+
+**device_components** — `id`, `device_id`, `spare_part_id`, `quantity`, `is_sample`  
+Records which spare parts are used on which device.
+
+**cost_entries** — `id`, `related_kind`, `related_id`, `amount`, `incurred_on`, `is_sample`  
+`related_kind` is `quotation`, `purchase`, `maintenance`, or `device`.
 
 ## Phase 4 — technical controls (draft)
 

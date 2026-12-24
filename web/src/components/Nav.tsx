@@ -17,6 +17,13 @@ const links = [
   { href: "/tasks", label: "Tasks" },
   { href: "/warranties", label: "Warranties" },
   { href: "/amc", label: "AMC" },
+  { href: "/price-list", label: "Price list" },
+  { href: "/quotations", label: "Quotations" },
+  { href: "/purchases", label: "Purchases" },
+  { href: "/spare-parts", label: "Spare parts" },
+  { href: "/inventory", label: "Inventory" },
+  { href: "/components", label: "Components" },
+  { href: "/costs", label: "Costs" },
 ];
 
 export function Nav() {

@@ -2,8 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SampleBadge } from "@/components/SampleBadge";
 import { StatusBadge } from "@/components/StatusBadge";
-import { formatDate, formatWhen } from "@/lib/form";
+import { formatDate, formatMoney, formatWhen } from "@/lib/form";
 import { getDevice, listIncidentsForDevice } from "@/lib/records";
+import { listComponentsForDevice, listCostsForRelated } from "@/lib/commercial";
 import {
   listAmcForDevice,
   listComplaintsForDevice,
@@ -16,13 +17,15 @@ export default async function DeviceDetailPage({ params }: { params: Promise<{ i
   const { id } = await params;
   const device = await getDevice(id);
   if (!device) notFound();
-  const [incidents, maintenance, visits, complaints, warranties, amc] = await Promise.all([
+  const [incidents, maintenance, visits, complaints, warranties, amc, components, costs] = await Promise.all([
     listIncidentsForDevice(id),
     listMaintenanceForDevice(id),
     listSiteVisitsForDevice(id),
     listComplaintsForDevice(id),
     listWarrantiesForDevice(id),
     listAmcForDevice(id),
+    listComponentsForDevice(id),
+    listCostsForRelated("device", id),
   ]);
 
   return (
@@ -218,6 +221,56 @@ export default async function DeviceDetailPage({ params }: { params: Promise<{ i
                   <StatusBadge value={contract.status} />
                 </td>
                 <td>{formatDate(contract.ends_on)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <h2>Components</h2>
+      {components.length === 0 ? (
+        <p className="muted">No spare parts recorded on this device.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th>Spare part</th>
+              <th>Quantity</th>
+            </tr>
+          </thead>
+          <tbody>
+            {components.map((component) => (
+              <tr key={component.id}>
+                <td>
+                  <Link href={`/components/${component.id}`}>
+                    {component.part_name} ({component.part_code})
+                  </Link>
+                  <SampleBadge show={component.is_sample} />
+                </td>
+                <td>{component.quantity}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <h2>Costs</h2>
+      {costs.length === 0 ? (
+        <p className="muted">No costs recorded for this device.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th>Amount</th>
+              <th>Incurred</th>
+            </tr>
+          </thead>
+          <tbody>
+            {costs.map((cost) => (
+              <tr key={cost.id}>
+                <td>
+                  <Link href={`/costs/${cost.id}`}>{formatMoney(cost.amount)}</Link>
+                  <SampleBadge show={cost.is_sample} />
+                </td>
+                <td>{formatDate(cost.incurred_on)}</td>
               </tr>
             ))}
           </tbody>
