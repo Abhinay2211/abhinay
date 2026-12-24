@@ -149,6 +149,14 @@ dmypy.json
 # pytype static type analyzer
 .pytype/
 
+# DeviceData web app
+web/node_modules/
+web/.next/
+web/.pglite/
+web/out/
+!web/src/lib/
+!web/src/lib/**
+
 # Cython debug symbols
 cython_debug/
 
