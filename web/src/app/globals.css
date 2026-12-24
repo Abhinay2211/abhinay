@@ -44,11 +44,18 @@ a {
 .sidebar {
   background: var(--sidebar);
   color: var(--sidebar-ink);
-  padding: 24px 16px 72px;
+  padding: 24px 16px 0;
   position: sticky;
   top: 0;
   height: 100vh;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sidebar::after {
+  content: "";
+  flex: 0 0 96px;
 }
 
 .brand {
@@ -67,6 +74,10 @@ a {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 8px;
 }
 
 .nav-link {
@@ -355,6 +366,14 @@ pre {
     height: auto;
     overflow: visible;
     padding-bottom: 24px;
+  }
+
+  .sidebar::after {
+    display: none;
+  }
+
+  .nav {
+    overflow: visible;
   }
 
   .detail div {
