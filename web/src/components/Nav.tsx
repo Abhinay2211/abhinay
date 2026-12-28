@@ -24,6 +24,10 @@ const links = [
   { href: "/inventory", label: "Inventory" },
   { href: "/components", label: "Components" },
   { href: "/costs", label: "Costs" },
+  { href: "/firmware", label: "Firmware" },
+  { href: "/deployments", label: "Deployments" },
+  { href: "/configurations", label: "Configurations" },
+  { href: "/monitoring", label: "Monitoring" },
 ];
 
 export function Nav() {

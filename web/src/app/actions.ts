@@ -48,13 +48,27 @@ import {
   updateProduct,
   updateSite,
 } from "@/lib/records";
+import {
+  createConfiguration,
+  createDeviceReading,
+  createFirmwareDeployment,
+  createFirmwareRelease,
+  createMonitoringAlert,
+  updateConfiguration,
+  updateDeviceReading,
+  updateFirmwareDeployment,
+  updateFirmwareRelease,
+  updateMonitoringAlert,
+} from "@/lib/technical";
 import type {
   AmcStatus,
   ComplaintStatus,
   DeviceStatus,
+  FirmwareDeploymentStatus,
   IncidentSeverity,
   IncidentStatus,
   MaintenanceStatus,
+  MonitoringAlertStatus,
   QuotationStatus,
   TaskRelatedKind,
   TaskStatus,
@@ -694,6 +708,162 @@ export async function updateCostAction(id: string, formData: FormData) {
   } catch (error) {
     if (isRedirect(error)) throw error;
     fail(`/costs/${id}/edit`, error);
+  }
+}
+
+export async function createFirmwareReleaseAction(formData: FormData) {
+  try {
+    const id = await createFirmwareRelease({
+      product_id: required(formData, "product_id"),
+      version: required(formData, "version"),
+      released_on: required(formData, "released_on"),
+    });
+    refreshAll();
+    redirect(`/firmware/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail("/firmware/new", error);
+  }
+}
+
+export async function updateFirmwareReleaseAction(id: string, formData: FormData) {
+  try {
+    await updateFirmwareRelease(id, {
+      product_id: required(formData, "product_id"),
+      version: required(formData, "version"),
+      released_on: required(formData, "released_on"),
+    });
+    refreshAll();
+    redirect(`/firmware/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail(`/firmware/${id}/edit`, error);
+  }
+}
+
+export async function createDeploymentAction(formData: FormData) {
+  try {
+    const id = await createFirmwareDeployment({
+      device_id: required(formData, "device_id"),
+      firmware_release_id: required(formData, "firmware_release_id"),
+      deployed_at: fromDatetimeLocal(required(formData, "deployed_at")),
+      status: required(formData, "status") as FirmwareDeploymentStatus,
+    });
+    refreshAll();
+    redirect(`/deployments/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail("/deployments/new", error);
+  }
+}
+
+export async function updateDeploymentAction(id: string, formData: FormData) {
+  try {
+    await updateFirmwareDeployment(id, {
+      device_id: required(formData, "device_id"),
+      firmware_release_id: required(formData, "firmware_release_id"),
+      deployed_at: fromDatetimeLocal(required(formData, "deployed_at")),
+      status: required(formData, "status") as FirmwareDeploymentStatus,
+    });
+    refreshAll();
+    redirect(`/deployments/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail(`/deployments/${id}/edit`, error);
+  }
+}
+
+export async function createConfigurationAction(formData: FormData) {
+  try {
+    const id = await createConfiguration({
+      device_id: required(formData, "device_id"),
+      recorded_at: fromDatetimeLocal(required(formData, "recorded_at")),
+      config_json: required(formData, "config_json"),
+    });
+    refreshAll();
+    redirect(`/configurations/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail("/configurations/new", error);
+  }
+}
+
+export async function updateConfigurationAction(id: string, formData: FormData) {
+  try {
+    await updateConfiguration(id, {
+      device_id: required(formData, "device_id"),
+      recorded_at: fromDatetimeLocal(required(formData, "recorded_at")),
+      config_json: required(formData, "config_json"),
+    });
+    refreshAll();
+    redirect(`/configurations/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail(`/configurations/${id}/edit`, error);
+  }
+}
+
+export async function createReadingAction(formData: FormData) {
+  try {
+    const id = await createDeviceReading({
+      device_id: required(formData, "device_id"),
+      recorded_at: fromDatetimeLocal(required(formData, "recorded_at")),
+      metric: required(formData, "metric"),
+      value: required(formData, "value"),
+    });
+    refreshAll();
+    redirect(`/readings/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail("/readings/new", error);
+  }
+}
+
+export async function updateReadingAction(id: string, formData: FormData) {
+  try {
+    await updateDeviceReading(id, {
+      device_id: required(formData, "device_id"),
+      recorded_at: fromDatetimeLocal(required(formData, "recorded_at")),
+      metric: required(formData, "metric"),
+      value: required(formData, "value"),
+    });
+    refreshAll();
+    redirect(`/readings/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail(`/readings/${id}/edit`, error);
+  }
+}
+
+export async function createAlertAction(formData: FormData) {
+  try {
+    const id = await createMonitoringAlert({
+      device_id: required(formData, "device_id"),
+      raised_at: fromDatetimeLocal(required(formData, "raised_at")),
+      status: required(formData, "status") as MonitoringAlertStatus,
+      message: required(formData, "message"),
+    });
+    refreshAll();
+    redirect(`/alerts/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail("/alerts/new", error);
+  }
+}
+
+export async function updateAlertAction(id: string, formData: FormData) {
+  try {
+    await updateMonitoringAlert(id, {
+      device_id: required(formData, "device_id"),
+      raised_at: fromDatetimeLocal(required(formData, "raised_at")),
+      status: required(formData, "status") as MonitoringAlertStatus,
+      message: required(formData, "message"),
+    });
+    refreshAll();
+    redirect(`/alerts/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    fail(`/alerts/${id}/edit`, error);
   }
 }
 
